@@ -1,29 +1,47 @@
 name: Build APK
+
 on:
   push:
   workflow_dispatch:
+
 jobs:
   build:
     runs-on: ubuntu-latest
     steps:
-      - uses: actions/checkout@v4
-      - uses: actions/setup-java@v4
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
         with:
           distribution: temurin
           java-version: 17
-      - uses: gradle/actions/setup-gradle@v4
+
+      - name: Set up Gradle
+        uses: gradle/actions/setup-gradle@v4
         with:
-          gradle-version: 8.7
-      - name: Unzip project
+          gradle-version: "8.9"
+
+      - name: Find project directory
+        id: proj
         run: |
-          if [ -f GitHubClean.zip ]; then unzip -o Didehban-v2.zip -d _proj; fi
-      - name: Build
-        run: |
-          DIR=$(dirname "$(find . -name settings.gradle | head -n 1)")
+          F=$(find . -name "settings.gradle*" -not -path "*/node_modules/*" | head -n 1)
+          if [ -z "$F" ]; then
+            echo "settings.gradle(.kts) not found. Files in repo:"
+            find . -maxdepth 3 -not -path "./.git/*"
+            exit 1
+          fi
+          DIR=$(dirname "$F")
           echo "Project dir: $DIR"
-          cd "$DIR"
-          gradle assembleDebug --no-daemon
-      - uses: actions/upload-artifact@v4
+          echo "dir=$DIR" >> "$GITHUB_OUTPUT"
+
+      - name: Build debug APK
+        working-directory: ${{ steps.proj.outputs.dir }}
+        run: gradle assembleDebug --no-daemon --stacktrace
+
+      - name: Upload APK
+        uses: actions/upload-artifact@v4
         with:
-          name: GitHubClean-apk
-          path: '**/build/outputs/apk/debug/*.apk'
+          name: Didehban-APK
+          path: ${{ steps.proj.outputs.dir }}/app/build/outputs/apk/debug/*.apk
+          if-no-files-found: error
