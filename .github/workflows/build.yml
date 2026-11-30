@@ -14,8 +14,16 @@ jobs:
       - uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: 8.7
-      - run: gradle assembleDebug --no-daemon
+      - name: Unzip project
+        run: |
+          if [ -f GitHubClean.zip ]; then unzip -o GitHubClean.zip -d _proj; fi
+      - name: Build
+        run: |
+          DIR=$(dirname "$(find . -name settings.gradle | head -n 1)")
+          echo "Project dir: $DIR"
+          cd "$DIR"
+          gradle assembleDebug --no-daemon
       - uses: actions/upload-artifact@v4
         with:
           name: GitHubClean-apk
-          path: app/build/outputs/apk/debug/*.apk
+          path: '**/build/outputs/apk/debug/*.apk'
