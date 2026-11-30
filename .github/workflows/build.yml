@@ -22,10 +22,21 @@ jobs:
         with:
           gradle-version: "8.9"
 
+      - name: Unzip project if uploaded as zip
+        run: |
+          if [ -z "$(find . -name 'settings.gradle*' -not -path './.git/*' | head -n 1)" ]; then
+            Z=$(find . -maxdepth 1 -name '*.zip' | head -n 1)
+            if [ -n "$Z" ]; then
+              echo "Extracting $Z"
+              mkdir -p _project
+              unzip -q "$Z" -d _project
+            fi
+          fi
+
       - name: Find project directory
         id: proj
         run: |
-          F=$(find . -name "settings.gradle*" -not -path "*/node_modules/*" | head -n 1)
+          F=$(find . -name "settings.gradle*" -not -path "./.git/*" | head -n 1)
           if [ -z "$F" ]; then
             echo "settings.gradle(.kts) not found. Files in repo:"
             find . -maxdepth 3 -not -path "./.git/*"
