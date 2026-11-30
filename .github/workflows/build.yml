@@ -16,7 +16,7 @@ jobs:
           gradle-version: 8.7
       - name: Unzip project
         run: |
-          if [ -f GitHubClean.zip ]; then unzip -o GitHubClean.zip -d _proj; fi
+          if [ -f GitHubClean.zip ]; then unzip -o Didehban-v2.zip -d _proj; fi
       - name: Build
         run: |
           DIR=$(dirname "$(find . -name settings.gradle | head -n 1)")
